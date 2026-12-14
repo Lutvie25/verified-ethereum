@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM verifier qkeccak_slot maps head columns to spare slots and input lanes to their own slots, injectively, with range exactly [0,25) union [50,64)",
+  "claim": "Exact specification of qkeccak_slot at leanVM pin b813e679 (crates/verifier/src/layout.rs L453-459, with spare_local L429-431, KECCAK_IN=15, KECCAK_OUT=40, QKECCAK_SLOTS=50, QKECCAK_SPARE=14). The selected theorem Qk.qkeccak_slot_spec proves: (1) head local columns 0..13 map to spare slots 50..63; (2) input-lane local columns 15..39 map to slots 0..24; (3) every other column (before the table base, the free local column 14, output lanes and counts at local >=40) maps to none; (4) the mapping is injective, so no two columns share a slot; (5) the range is exactly [0,25) union [50,64), so committed-state slots 25..49 and slots >=64 are never returned and every slot in both intervals is attained. Since spare_local k = k for k<14, the upstream find collapses exactly to the local<14 branch. A KECCAK column riding a spare slot therefore aliases neither an input lane nor a weighed committed state.",
+  "novelty": "Checked 2026-12-14: listing all 589 research/submissions on the research branch, grep qkeccak|spare hits only two opening/error records (leanvm-keccak-qkeccak-openings-*), none specifies qkeccak_slot; GitHub code search in MuncleUscles/verified-ethereum returns total_count 0 for qkeccak_slot, qkeccakSlot, spare_local, spareLocal, QKECCAK_SPARE and QKECCAK_SLOTS.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/verifier/src/layout.rs",
+      "relationship": "Routine and constants transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    }
+  ],
+  "research_direction": "Concrete specification of a pinned leanVM verifier layout routine",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/verifier/src/layout.rs",
+        "title": "leanVM verifier layout.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routine transcribed and specified; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission; read on 2026-12-14."
+      }
+    ],
+    "discovery_basis": "q_keccak slot assignment decides which KECCAK columns ride spare slots versus committed state; checked the exact mapping, injectivity and range."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-qkeccak-slot-spec.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-qkeccak-slot-spec.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x08b1A36A24445461Bab2f9D23ec1153B1Af1C212",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Target selection, novelty check, transcription, statement and Lean proof by Lutvie25 with an AI agent (Muse Spark via Muse harness)."
+  },
+  "limitations": "Hand transcription with line citations. The table base GLOBAL_COLUMN_BASES[OP_KECCAK] is a parameter, so the lemma does not depend on other tables' widths. Only slot assignment is specified; opening, weighing and reduction behaviour of the slots is not covered."
+}
